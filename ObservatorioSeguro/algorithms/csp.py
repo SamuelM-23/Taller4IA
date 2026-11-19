@@ -108,8 +108,43 @@ def select_unassigned_variable(csp, assignment, domains):
       original para los desempates.
     """
     # TODO: Add your code here
-    raise NotImplementedError
-    # FIN DEL BLOQUE DEL ESTUDIANTE
+    
+    mejor_variable = None
+    menor_dominio = float("inf")
+    mayor_grado = -1
+
+    for variable in csp.variables:
+
+        if variable not in assignment:
+
+            disponibles = 0
+
+            #  cuanto valores disponibles hay en el dominio de cada variable
+            for valor in domains[variable]:
+                if csp.consistent(variable, valor, assignment):
+                    disponibles += 1
+
+            # cuantos vecinos sin asignar valor por cada variable
+            grado = 0
+
+            for vecino in csp.neighbors[variable]:
+                if vecino not in assignment:
+                    grado += 1
+
+            # Aplicar MRV
+            if disponibles < menor_dominio:
+                mejor_variable = variable
+                menor_dominio = disponibles
+                mayor_grado = grado
+
+            # se desempata usando el grado
+            elif disponibles == menor_dominio:
+                if grado > mayor_grado:
+                    mejor_variable = variable
+                    mayor_grado = grado
+
+    return mejor_variable
+    
 
 
 def order_domain_values(csp, variable, assignment, domains):
@@ -126,5 +161,50 @@ def order_domain_values(csp, variable, assignment, domains):
       sin modificar los dominios.
     """
     # TODO: Add your code here
-    raise NotImplementedError
-    # FIN DEL BLOQUE DEL ESTUDIANTE
+
+    valores = []
+    cantidad_descartados = []
+
+    # ir por todos los valores del dominio de la variable
+    for valor in domains[variable]:
+
+        if csp.consistent(variable, valor, assignment):
+
+            descartados = 0
+
+            # reviso los vecinos de la variable 
+            for vecino in csp.neighbors[variable]:
+
+                if vecino not in assignment:
+
+                    for valor_vecino in domains[vecino]:
+
+                        if csp.consistent(vecino, valor_vecino, assignment):
+                            # cuento cuantos valores de los vecinos se descartan al asignar el valor a la variable
+                            if not csp.compatible(variable, valor, vecino, valor_vecino):
+                                descartados += 1
+
+            # Guardar el valor y cuántas opciones descarta
+            valores.append(valor)
+            cantidad_descartados.append(descartados)
+
+    # Ordenar de menor a mayor cantidad de descartados
+    for i in range(len(valores)):
+
+        for j in range(i + 1, len(valores)):
+
+            if cantidad_descartados[j] < cantidad_descartados[i]:
+
+                # Intercambiar cantidades
+                temporal = cantidad_descartados[i]
+                cantidad_descartados[i] = cantidad_descartados[j]
+                cantidad_descartados[j] = temporal
+
+                # Intercambiar valores
+                temporal = valores[i]
+                valores[i] = valores[j]
+                valores[j] = temporal
+
+    return valores
+
+    
