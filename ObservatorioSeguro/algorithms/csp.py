@@ -60,8 +60,21 @@ def backtracking_search(csp, domains=None, select_variable=None,
                 trace.restore(parent, snapshot(parent), variable)
         return result
 
-    # TODO: Add your code here
-    raise NotImplementedError
+    def expand(assignment):
+        if len(assignment) == len(csp.variables):
+            return assignment
+
+        variable = choose(csp, assignment, domains)
+
+        for valor in ordered(csp, variable, assignment, domains):
+            if consistent(variable, valor, assignment):
+                nueva_asignacion = {**assignment, variable: valor}
+
+                resultado = search(nueva_asignacion)
+
+                if resultado is not None:
+                    return resultado
+        return None
     # FIN DEL BLOQUE DEL ESTUDIANTE
 
     return search({})
