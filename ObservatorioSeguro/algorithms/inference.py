@@ -17,6 +17,24 @@ def forward_chain(kb):
     - substitute(regla.conclusion, sustitución) retorna un nuevo objeto Atom
       con las variables reemplazadas por los valores de la sustitución.
     """
-    # TODO: Add your code here
-    raise NotImplementedError
-    # FIN DEL BLOQUE DEL ESTUDIANTE
+    hechos = []
+    for hecho in kb.facts:
+        if hecho not in hechos:
+            hechos.append(hecho)
+
+    while True:
+        hechosIteracion = tuple(hechos)
+        nuevos = []
+
+        for rule in kb.rules:
+            for sustituto, hechosUsados in match_premises(rule.premises, hechosIteracion):
+                conclusion = substitute(rule.conclusion, sustituto)
+                if (conclusion not in hechos) and (conclusion not in nuevos):
+                    nuevos.append(conclusion)
+
+        if not nuevos:
+            break
+
+        hechos.extend(nuevos)
+
+    return tuple(hechos)
